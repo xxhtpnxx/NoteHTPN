@@ -1,0 +1,33 @@
+name: Build NoteHTPN
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    env:
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Install tools
+        run: brew install ldid make
+
+      - name: Install Theos + SDKs
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          curl -sL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz \
+            | tar -xz -C "$THEOS/sdks" --strip-components=1
+
+      - name: Build .deb (rootless)
+        working-directory: src
+        run: gmake package FINALPACKAGE=1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoteHTPN-deb
+          path: src/packages/*.deb

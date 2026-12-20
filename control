@@ -1,0 +1,9 @@
+Package: com.xxhtpnxx.notehtpn
+Name: NoteHTPN
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Trình soạn thảo văn bản nổi trên SpringBoard: viết, định dạng, xuất Word/PDF/TXT/Markdown/HTML/RTF và chia sẻ.
+Maintainer: xxhtpnxx
+Author: xxhtpnxx
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)
