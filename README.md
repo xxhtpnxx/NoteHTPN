@@ -1,22 +1,21 @@
 # NoteHTPN
 
-Trình soạn thảo văn bản nổi ngay trên màn hình chính iPhone (tweak SpringBoard, rootless).
+App soạn thảo văn bản cho iPhone jailbreak rootless, có icon riêng trên màn hình chính.
 
 ## Tính năng
 
-- **Nút bút nổi** màu xanh trên SpringBoard: kéo đi đâu cũng được, thả ra tự dính vào mép màn hình.
-- **Màn hình soạn thảo** dạng tấm trượt lên: dải xanh cobalt phía trên, danh sách văn bản dạng thẻ vuốt ngang, tờ giấy bo góc để viết.
+- **Icon NoteHTPN trên màn hình chính**, mở như mọi app khác.
+- **Dùng được bàn phím bên thứ ba** (ví dụ CopyHTPN), vì đây là app riêng chứ không chạy trong SpringBoard.
+- **Giao diện nền trắng sáng**, điểm nhấn xanh cobalt: danh sách văn bản dạng thẻ vuốt ngang, tờ giấy bo góc để viết.
 - **Định dạng**: hoàn tác/làm lại, đậm, nghiêng, gạch chân, tiêu đề H1/H2, danh sách chấm (Enter tự thêm dấu •), xoá định dạng.
 - **Nhiều văn bản**: tạo mới, chuyển qua lại, xoá (có hỏi lại). Tự động lưu, kèm đếm từ và ký tự.
 - **Xuất & chia sẻ**: Word (.docx), PDF (chữ thật, bôi chọn được), TXT, Markdown, HTML, RTF, hoặc copy chữ thuần. Sau khi chọn định dạng, bảng chia sẻ của iOS hiện ra: lưu vào Tệp, gửi Zalo, Messenger, Mail…
-- Hỗ trợ chế độ sáng/tối.
 
 Văn bản được lưu tại `/var/mobile/Documents/NoteHTPN/` (mỗi văn bản một file `.rtf` + `index.plist`).
 
 ## Yêu cầu
 
 - iOS 15 – 16, jailbreak rootless (Dopamine, palera1n rootless)
-- ElleKit hoặc Substrate (có sẵn với Dopamine)
 
 ## Build
 
@@ -36,12 +35,14 @@ File `.deb` nằm trong thư mục `packages/`. Cài bằng Sileo, Zebra hoặc 
 
 | File | Vai trò |
 | --- | --- |
-| `Tweak.x` | Hook SpringBoard, cửa sổ chạm xuyên và nút nổi |
+| `main.m`, `NHAppDelegate.m` | Khởi động app |
+| `Resources/` | `Info.plist` và icon |
 | `Sources/NHEditorViewController.m` | Màn hình soạn thảo, thanh công cụ, danh sách văn bản |
 | `Sources/NHStore.m` | Lưu và đọc văn bản |
 | `Sources/NHExporter.m` | Xuất docx / pdf / txt / md / html / rtf |
 | `Sources/NHStyle.h` | Màu, font, tiện ích dùng chung |
 
-## Ghi chú an toàn
+## Ghi chú
 
-Giao diện được dựng **bất đồng bộ** sau khi SpringBoard khởi động xong, không bao giờ bắt luồng chính phải chờ — tránh lỗi watchdog làm SpringBoard bị kill.
+- Từ bản 1.1.0, NoteHTPN là app (cài vào `/var/jb/Applications`), không còn hook SpringBoard nên không thể làm treo màn hình chính.
+- Nếu cài xong chưa thấy icon, chạy `uicache -a` trong Terminal hoặc respring.

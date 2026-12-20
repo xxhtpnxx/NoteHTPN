@@ -17,7 +17,9 @@ static inline UIColor *NHDynamic(uint32_t light, uint32_t dark) {
     }];
 }
 
-static inline UIColor *NHBackground(void) { return NHDynamic(0xEEF0F7, 0x0C1020); }
+static inline UIColor *NHBackground(void) { return NHDynamic(0xFFFFFF, 0x0C1020); }
+static inline UIColor *NHSoft(void)       { return NHDynamic(0xEEF0F7, 0x1D2557); }
+static inline UIColor *NHChip(void)       { return NHDynamic(0xF6F7FB, 0x151A30); }
 static inline UIColor *NHCard(void)       { return NHDynamic(0xFFFFFF, 0x151A30); }
 static inline UIColor *NHLine(void)       { return NHDynamic(0xDDE1EE, 0x262D4D); }
 static inline UIColor *NHMuted(void)      { return NHDynamic(0x5D6385, 0x9AA1C4); }

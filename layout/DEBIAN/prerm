@@ -1,0 +1,6 @@
+#!/bin/sh
+# Gỡ icon khỏi màn hình chính trước khi xoá app
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    uicache -u /var/jb/Applications/NoteHTPN.app 2>/dev/null || true
+fi
+exit 0

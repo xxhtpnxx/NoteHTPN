@@ -23,8 +23,8 @@
                       withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:16 weight:UIImageSymbolWeightSemibold]];
     c.title = title;
     c.imagePadding = 4;
-    c.baseBackgroundColor = filled ? UIColor.whiteColor : [UIColor colorWithWhite:1 alpha:0.18];
-    c.baseForegroundColor = filled ? NHAccent() : UIColor.whiteColor;
+    c.baseBackgroundColor = filled ? NHAccent() : NHSoft();
+    c.baseForegroundColor = filled ? UIColor.whiteColor : NHAccent();
     c.contentInsets = NSDirectionalEdgeInsetsMake(11, 11, 11, 11);
     c.titleTextAttributesTransformer = ^NSDictionary *(NSDictionary *a) {
         NSMutableDictionary *m = [a mutableCopy];
@@ -69,17 +69,12 @@
     [super viewDidLoad];
     self.view.backgroundColor = NHBackground();
 
-    // ---- Dải đầu màu xanh ----
-    UIView *header = [UIView new];
-    header.backgroundColor = NHAccent();
-    header.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:header];
-
+    // ---- Phần đầu (nền trắng) ----
     UIImageView *logoIcon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"doc.text"
         withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:18 weight:UIImageSymbolWeightSemibold]]];
-    logoIcon.tintColor = NHAccent();
+    logoIcon.tintColor = UIColor.whiteColor;
     logoIcon.contentMode = UIViewContentModeCenter;
-    logoIcon.backgroundColor = UIColor.whiteColor;
+    logoIcon.backgroundColor = NHAccent();
     logoIcon.layer.cornerRadius = 11;
     logoIcon.clipsToBounds = YES;
     [logoIcon.widthAnchor constraintEqualToConstant:38].active = YES;
@@ -88,7 +83,7 @@
     UILabel *appName = [UILabel new];
     appName.text = @"NoteHTPN";
     appName.font = [UIFont systemFontOfSize:24 weight:UIFontWeightBold];
-    appName.textColor = UIColor.whiteColor;
+    appName.textColor = UIColor.labelColor;
     appName.adjustsFontSizeToFitWidth = YES;
     appName.minimumScaleFactor = 0.7;
     [appName setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
@@ -96,10 +91,8 @@
     UIButton *delButton = [self roundButton:@"trash" title:nil filled:NO action:@selector(deleteTapped)];
     delButton.accessibilityLabel = @"Xoá văn bản này";
     UIButton *newButton = [self roundButton:@"plus" title:@"Mới" filled:YES action:@selector(newTapped)];
-    UIButton *closeButton = [self roundButton:@"xmark" title:nil filled:NO action:@selector(closeTapped)];
-    closeButton.accessibilityLabel = @"Đóng";
 
-    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[ logoIcon, appName, [UIView new], delButton, newButton, closeButton ]];
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[ logoIcon, appName, [UIView new], delButton, newButton ]];
     row.spacing = 8;
     row.alignment = UIStackViewAlignmentCenter;
     [row setCustomSpacing:10 afterView:logoIcon];
@@ -107,11 +100,11 @@
     UILabel *lbl = [UILabel new];
     lbl.text = @"Văn bản của bạn";
     lbl.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
-    lbl.textColor = [UIColor colorWithWhite:1 alpha:0.8];
+    lbl.textColor = NHMuted();
     _countBadge = [UILabel new];
     _countBadge.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
-    _countBadge.textColor = UIColor.whiteColor;
-    _countBadge.backgroundColor = [UIColor colorWithWhite:1 alpha:0.2];
+    _countBadge.textColor = NHAccent();
+    _countBadge.backgroundColor = NHSoft();
     _countBadge.layer.cornerRadius = 9;
     _countBadge.clipsToBounds = YES;
     _countBadge.textAlignment = NSTextAlignmentCenter;
@@ -242,16 +235,11 @@
 
     UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
-        [header.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-        [header.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [header.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [header.bottomAnchor constraintEqualToAnchor:card.topAnchor constant:52],
-
-        [headStack.topAnchor constraintEqualToAnchor:safe.topAnchor constant:16],
+        [headStack.topAnchor constraintEqualToAnchor:safe.topAnchor constant:10],
         [headStack.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:16],
         [headStack.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-16],
 
-        [card.topAnchor constraintEqualToAnchor:headStack.bottomAnchor constant:18],
+        [card.topAnchor constraintEqualToAnchor:headStack.bottomAnchor constant:14],
         [card.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:12],
         [card.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-12],
         [card.bottomAnchor constraintEqualToAnchor:self.view.keyboardLayoutGuide.topAnchor constant:-10],
@@ -261,6 +249,9 @@
         [cardStack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor],
         [cardStack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor],
     ]];
+
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(saveNow)
+                                                 name:UIApplicationWillResignActiveNotification object:nil];
 
     NSArray<NHDoc *> *docs = NHStore.shared.docs;
     [self openDoc:docs.count ? docs.firstObject : [NHStore.shared createDoc]];
@@ -298,8 +289,10 @@
         BOOL cur = [d.docID isEqualToString:_doc.docID];
         UIButtonConfiguration *c = [UIButtonConfiguration filledButtonConfiguration];
         c.cornerStyle = UIButtonConfigurationCornerStyleLarge;
-        c.baseBackgroundColor = cur ? NHCard() : [UIColor colorWithWhite:1 alpha:0.15];
-        c.baseForegroundColor = cur ? UIColor.labelColor : UIColor.whiteColor;
+        c.baseBackgroundColor = cur ? NHAccent() : NHChip();
+        c.baseForegroundColor = cur ? UIColor.whiteColor : UIColor.labelColor;
+        c.background.strokeColor = cur ? NHAccent() : NHLine();
+        c.background.strokeWidth = 1;
         c.title = d.title.length ? d.title : @"Không tên";
         c.subtitle = [self timeString:d.updated];
         c.image = [UIImage systemImageNamed:@"doc.text"
@@ -316,7 +309,7 @@
         c.subtitleTextAttributesTransformer = ^NSDictionary *(NSDictionary *a) {
             NSMutableDictionary *m = [a mutableCopy];
             m[NSFontAttributeName] = [UIFont systemFontOfSize:12];
-            m[NSForegroundColorAttributeName] = cur ? NHMuted() : [UIColor colorWithWhite:1 alpha:0.8];
+            m[NSForegroundColorAttributeName] = cur ? [UIColor colorWithWhite:1 alpha:0.85] : NHMuted();
             return m;
         };
         UIButton *b = [UIButton buttonWithConfiguration:c primaryAction:[UIAction actionWithHandler:^(UIAction *a) {

@@ -1,15 +1,16 @@
 TARGET := iphone:clang:latest:15.0
-ARCHS = arm64 arm64e
+ARCHS = arm64
 THEOS_PACKAGE_SCHEME ?= rootless
-INSTALL_TARGET_PROCESSES = SpringBoard
+INSTALL_TARGET_PROCESSES = NoteHTPN
 
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = NoteHTPN
+APPLICATION_NAME = NoteHTPN
 
-NoteHTPN_FILES = Tweak.x $(wildcard Sources/*.m)
+NoteHTPN_FILES = main.m NHAppDelegate.m $(wildcard Sources/*.m)
 NoteHTPN_CFLAGS = -fobjc-arc -Wno-deprecated-declarations
 NoteHTPN_FRAMEWORKS = UIKit
 NoteHTPN_LIBRARIES = z
+NoteHTPN_CODESIGN_FLAGS = -Sentitlements.plist
 
-include $(THEOS_MAKE_PATH)/tweak.mk
+include $(THEOS_MAKE_PATH)/application.mk

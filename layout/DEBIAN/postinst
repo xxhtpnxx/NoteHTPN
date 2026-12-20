@@ -1,0 +1,4 @@
+#!/bin/sh
+# Đăng ký app để icon hiện trên màn hình chính
+uicache -p /var/jb/Applications/NoteHTPN.app 2>/dev/null || uicache -a 2>/dev/null || true
+exit 0
