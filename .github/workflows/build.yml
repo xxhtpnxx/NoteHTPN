@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: macos-latest
+    permissions:
+      contents: write
     env:
       THEOS: ${{ github.workspace }}/theos
     steps:
@@ -31,3 +33,13 @@ jobs:
         with:
           name: NoteHTPN-deb
           path: src/packages/*.deb
+
+      - name: Publish release (.deb tải thẳng trên iPhone)
+        if: github.ref == 'refs/heads/main'
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep '^Version:' control | cut -d' ' -f2)
+          gh release delete "v$VER" -y --cleanup-tag || true
+          gh release create "v$VER" packages/*.deb --title "NoteHTPN $VER" --notes "Bản build tự động — rootless, iOS 15–16. Tải file .deb rồi mở bằng Sileo/Filza để cài."
