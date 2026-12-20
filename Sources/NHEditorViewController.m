@@ -586,6 +586,8 @@
 
 - (void)presentShare:(NSURL *)url {
     UIActivityViewController *av = [[UIActivityViewController alloc] initWithActivityItems:@[ url ] applicationActivities:nil];
+    // AirDrop vẽ biểu tượng bằng CoreImage/OpenGL ngay trong app → văng trên Dopamine (SIGSEGV 0x0). Bỏ AirDrop đi.
+    av.excludedActivityTypes = @[ UIActivityTypeAirDrop ];
     av.popoverPresentationController.sourceView = _exportButton;
     av.popoverPresentationController.sourceRect = _exportButton.bounds;
     __weak typeof(self) weakSelf = self;
