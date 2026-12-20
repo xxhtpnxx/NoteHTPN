@@ -550,7 +550,7 @@
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
     for (NSDictionary *f in [NHExporter formats]) {
         [sheet addAction:[UIAlertAction actionWithTitle:f[@"name"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
-            [self shareFormat:f[@"ext"]];
+            dispatch_async(dispatch_get_main_queue(), ^{ [self shareFormat:f[@"ext"]]; });
         }]];
     }
     [sheet addAction:[UIAlertAction actionWithTitle:@"Copy chữ thuần" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
@@ -559,23 +559,58 @@
     [sheet addAction:[UIAlertAction actionWithTitle:@"Huỷ" style:UIAlertActionStyleCancel handler:nil]];
     sheet.popoverPresentationController.sourceView = _exportButton;
     sheet.popoverPresentationController.sourceRect = _exportButton.bounds;
-    [self presentViewController:sheet animated:YES completion:nil];
+    [[self topController] presentViewController:sheet animated:YES completion:nil];
+}
+
+- (UIViewController *)topController {
+    UIViewController *vc = self;
+    while (vc.presentedViewController && !vc.presentedViewController.isBeingDismissed) vc = vc.presentedViewController;
+    return vc;
+}
+
+- (void)showMessage:(NSString *)title text:(NSString *)text {
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:text preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+    [[self topController] presentViewController:a animated:YES completion:nil];
 }
 
 - (void)shareFormat:(NSString *)ext {
     NSURL *url = [NHExporter exportText:_textView.attributedText title:_titleField.text format:ext];
     if (!url) {
-        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Không xuất được file"
-                                                                   message:@"Thử lại hoặc chọn định dạng khác."
-                                                            preferredStyle:UIAlertControllerStyleAlert];
-        [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
-        [self presentViewController:a animated:YES completion:nil];
+        [self showMessage:@"Không xuất được file" text:@"Thử lại hoặc chọn định dạng khác."];
         return;
     }
+    NSString *where = [url.path hasPrefix:[NHExporter exportDirectory]] ? @"Documents › NoteHTPN › Exports" : @"thư mục tạm";
+    UIAlertController *done = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"Đã tạo %@", url.lastPathComponent]
+                                                                  message:[NSString stringWithFormat:@"File đã lưu trong %@.", where]
+                                                           preferredStyle:UIAlertControllerStyleActionSheet];
+    [done addAction:[UIAlertAction actionWithTitle:@"Chia sẻ…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self presentShare:url]; });
+    }]];
+    [done addAction:[UIAlertAction actionWithTitle:@"Lưu vào Tệp…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self presentSaveToFiles:url]; });
+    }]];
+    [done addAction:[UIAlertAction actionWithTitle:@"Xong" style:UIAlertActionStyleCancel handler:nil]];
+    done.popoverPresentationController.sourceView = _exportButton;
+    done.popoverPresentationController.sourceRect = _exportButton.bounds;
+    [[self topController] presentViewController:done animated:YES completion:nil];
+}
+
+- (void)presentShare:(NSURL *)url {
     UIActivityViewController *av = [[UIActivityViewController alloc] initWithActivityItems:@[ url ] applicationActivities:nil];
     av.popoverPresentationController.sourceView = _exportButton;
     av.popoverPresentationController.sourceRect = _exportButton.bounds;
-    [self presentViewController:av animated:YES completion:nil];
+    __weak typeof(self) weakSelf = self;
+    av.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *err) {
+        if (err) [weakSelf showMessage:@"Chia sẻ không thành công" text:@"Hãy thử “Lưu vào Tệp…”, hoặc lấy file trong Documents › NoteHTPN › Exports bằng Filza."];
+    };
+    [[self topController] presentViewController:av animated:YES completion:nil];
+}
+
+- (void)presentSaveToFiles:(NSURL *)url {
+    UIDocumentPickerViewController *p = [[UIDocumentPickerViewController alloc] initForExportingURLs:@[ url ] asCopy:YES];
+    p.shouldShowFileExtensions = YES;
+    [[self topController] presentViewController:p animated:YES completion:nil];
 }
 
 @end

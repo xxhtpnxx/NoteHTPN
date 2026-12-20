@@ -1,6 +1,6 @@
 Package: com.xxhtpnxx.notehtpn
 Name: NoteHTPN
-Version: 1.1.0
+Version: 1.1.1
 Architecture: iphoneos-arm64
 Description: App soạn thảo văn bản: viết, định dạng, xuất Word/PDF/TXT/Markdown/HTML/RTF và chia sẻ. Có icon trên màn hình chính, dùng được bàn phím bên thứ ba.
 Maintainer: xxhtpnxx

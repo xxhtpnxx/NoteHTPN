@@ -8,5 +8,7 @@
 + (NSURL *)exportText:(NSAttributedString *)text title:(NSString *)title format:(NSString *)ext;
 /// Chữ thuần (có cả tên văn bản) để copy
 + (NSString *)plainText:(NSAttributedString *)text title:(NSString *)title;
+/// Thư mục lưu file đã xuất
++ (NSString *)exportDirectory;
 + (NSUInteger)wordCount:(NSString *)s;
 @end

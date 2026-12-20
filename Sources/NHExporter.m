@@ -292,6 +292,15 @@ static NSData *NHPDF(NSAttributedString *t) {
 }
 
 + (NSURL *)exportText:(NSAttributedString *)text title:(NSString *)title format:(NSString *)ext {
+    @try {
+        return [self unsafeExport:text title:title format:ext];
+    } @catch (NSException *e) {
+        NSLog(@"[NoteHTPN] Lỗi xuất %@: %@", ext, e);
+        return nil;
+    }
+}
+
++ (NSURL *)unsafeExport:(NSAttributedString *)text title:(NSString *)title format:(NSString *)ext {
     NSAttributedString *full = [self printable:text title:title];
     NSArray<NHPara *> *ps = NHParagraphs(full);
     NSData *data = nil;
@@ -313,12 +322,18 @@ static NSData *NHPDF(NSAttributedString *t) {
     }
     if (!data.length) return nil;
 
-    NSString *dir = [NSTemporaryDirectory() stringByAppendingPathComponent:@"NoteHTPN-export"];
-    [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-    NSString *path = [dir stringByAppendingPathComponent:[self fileName:title ext:ext]];
-    [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
-    return [data writeToFile:path atomically:YES] ? [NSURL fileURLWithPath:path] : nil;
+    // Lưu cố định vào Documents/NoteHTPN/Exports (xem được bằng Filza); hỏng thì dùng thư mục tạm.
+    NSString *name = [self fileName:title ext:ext];
+    for (NSString *dir in @[ [self exportDirectory], [NSTemporaryDirectory() stringByAppendingPathComponent:@"NoteHTPN-export"] ]) {
+        [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *path = [dir stringByAppendingPathComponent:name];
+        [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
+        if ([data writeToFile:path atomically:YES]) return [NSURL fileURLWithPath:path];
+    }
+    return nil;
 }
+
++ (NSString *)exportDirectory { return @"/var/mobile/Documents/NoteHTPN/Exports"; }
 
 + (NSUInteger)wordCount:(NSString *)s {
     __block NSUInteger n = 0;
