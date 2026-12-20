@@ -580,20 +580,8 @@
         [self showMessage:@"Không xuất được file" text:@"Thử lại hoặc chọn định dạng khác."];
         return;
     }
-    NSString *where = [url.path hasPrefix:[NHExporter exportDirectory]] ? @"Documents › NoteHTPN › Exports" : @"thư mục tạm";
-    UIAlertController *done = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"Đã tạo %@", url.lastPathComponent]
-                                                                  message:[NSString stringWithFormat:@"File đã lưu trong %@.", where]
-                                                           preferredStyle:UIAlertControllerStyleActionSheet];
-    [done addAction:[UIAlertAction actionWithTitle:@"Chia sẻ…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
-        dispatch_async(dispatch_get_main_queue(), ^{ [self presentShare:url]; });
-    }]];
-    [done addAction:[UIAlertAction actionWithTitle:@"Lưu vào Tệp…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
-        dispatch_async(dispatch_get_main_queue(), ^{ [self presentSaveToFiles:url]; });
-    }]];
-    [done addAction:[UIAlertAction actionWithTitle:@"Xong" style:UIAlertActionStyleCancel handler:nil]];
-    done.popoverPresentationController.sourceView = _exportButton;
-    done.popoverPresentationController.sourceRect = _exportButton.bounds;
-    [[self topController] presentViewController:done animated:YES completion:nil];
+    // Mặc định: mở thẳng bảng chia sẻ của iOS (Lưu vào Tệp, Zalo, Mail… đều nằm trong đó).
+    [self presentShare:url];
 }
 
 - (void)presentShare:(NSURL *)url {
@@ -602,7 +590,7 @@
     av.popoverPresentationController.sourceRect = _exportButton.bounds;
     __weak typeof(self) weakSelf = self;
     av.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *err) {
-        if (err) [weakSelf showMessage:@"Chia sẻ không thành công" text:@"Hãy thử “Lưu vào Tệp…”, hoặc lấy file trong Documents › NoteHTPN › Exports bằng Filza."];
+        if (err) [weakSelf showMessage:@"Chia sẻ không thành công" text:[NSString stringWithFormat:@"File %@ vẫn được lưu trong Documents › NoteHTPN › Exports, mở bằng Filza để lấy.", url.lastPathComponent]];
     };
     [[self topController] presentViewController:av animated:YES completion:nil];
 }
